@@ -30,6 +30,7 @@ import pe.agroconecta.catalogo.aplicacion.UnidadDto;
 import pe.agroconecta.compartido.error.RecursoNoEncontradoException;
 import pe.agroconecta.compartido.error.ReglaNegocioException;
 import pe.agroconecta.compartido.error.SolicitudInvalidaException;
+import pe.agroconecta.notificacion.aplicacion.NotificacionService;
 import pe.agroconecta.publicacion.dominio.EstadoPublicacion;
 import pe.agroconecta.publicacion.dominio.Publicacion;
 import pe.agroconecta.publicacion.dominio.PublicacionDisponible;
@@ -73,6 +74,7 @@ public class MisCosechasService {
     private final CatalogoService catalogo;
     private final EntityManager entityManager;
     private final Clock reloj;
+    private final NotificacionService notificaciones;
 
     /**
      * Crea el servicio.
@@ -82,14 +84,16 @@ public class MisCosechasService {
      * @param catalogo      unidades
      * @param entityManager contexto de persistencia (para releer lo que cambió la base de datos)
      * @param reloj         reloj de la aplicación
+     * @param notificaciones avisos (para apagar los de vencimiento de una cosecha retirada)
      */
     public MisCosechasService(PublicacionRepository publicaciones, PublicacionDisponibleRepository disponibles,
-            CatalogoService catalogo, EntityManager entityManager, Clock reloj) {
+            CatalogoService catalogo, EntityManager entityManager, Clock reloj, NotificacionService notificaciones) {
         this.publicaciones = publicaciones;
         this.disponibles = disponibles;
         this.catalogo = catalogo;
         this.entityManager = entityManager;
         this.reloj = reloj;
+        this.notificaciones = notificaciones;
     }
 
     /**
@@ -182,6 +186,7 @@ public class MisCosechasService {
             throw new ReglaNegocioException(MENSAJE_RETIRAR_ESTADO);
         }
         p.retirar();
+        notificaciones.marcarVencimientosLeidos(idAgricultor, idPublicacion);
         return guardar(p, "retirada");
     }
 

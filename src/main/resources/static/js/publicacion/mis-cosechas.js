@@ -145,11 +145,21 @@ function banner(cosechas) {
     }
 }
 
+function pasarA(nuevoGrupo) {
+    grupo = nuevoGrupo;
+    pestanas.forEach((o) => o.setAttribute('aria-selected', String(o.dataset.grupo === nuevoGrupo)));
+    cargar();
+}
+
 function resaltar() {
     const destino = window.location.hash ? document.querySelector(window.location.hash) : null;
     if (destino) {
         destino.classList.add('ac-cosecha-destacada');
         destino.scrollIntoView({ block: 'center' });
+        history.replaceState(null, '', window.location.pathname);
+    } else if (window.location.hash.startsWith('#cosecha-') && grupo === 'ACTIVAS') {
+        mostrarAlerta(alerta, 'Esa cosecha ya no está a la venta. Está en "Vendidas y retiradas".', 'info');
+        pasarA('CERRADAS');
     }
 }
 
