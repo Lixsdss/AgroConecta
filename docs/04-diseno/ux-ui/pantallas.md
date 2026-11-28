@@ -154,7 +154,7 @@ El administrador entra por la misma pantalla "Ingresar"; desde el slice 11 el in
 | — | Chat (diseño "chat") | `pages/mensajeria/chat.html` | `js/mensajeria/chat.js` | `GET /api/v1/conversaciones/{id}`, `GET` (cada 10 s, con `despuesDe`) y `POST /api/v1/conversaciones/{id}/mensajes` | Volver → Mensajes |
 | — | Hoja "Hacer oferta" (no está en el diseño) | `<dialog>` del chat | — | `POST /api/v1/conversaciones/{id}/mensajes` (OFERTA) | Cerrar · Enviar oferta |
 
-- **Escribir y WhatsApp** (`js/mensajeria/contacto.js`): en las tarjetas de la búsqueda y en el detalle de la cosecha, para el comprador y el visitante (el agricultor y el administrador no los ven). El visitante va a "Ingresar" y vuelve a la misma página (`?volver=`, solo rutas de la aplicación).
+- **Escribir y WhatsApp** (`js/mensajeria/contacto.js`): en las tarjetas de la búsqueda y en el detalle de la cosecha, solo para el comprador (el agricultor, el administrador y el visitante sin sesión no los ven). El visitante ve en el detalle el aviso "Para contactar al agricultor, inicie sesión como comprador." (UC-03 A2).
 - **Inicio:** botón "Mensajes" con el número de no leídos (`GET /api/v1/conversaciones/no-leidos`, cada 30 s).
 
 ### Diferencias con el diseño (aprobadas en el plan del slice 6)

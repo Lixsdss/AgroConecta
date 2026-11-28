@@ -65,7 +65,7 @@ Relaciona cada requisito funcional con su caso de uso, módulo, tablas, endpoint
 
 | Elemento | Trazas |
 |---|---|
-| Caso de uso | UC-03: flujo básico (filtros opcionales de cultivo, variedad, provincia/distrito, unidad y fecha de cosecha; orden por precio por kilo, fecha de cosecha o calificación; 20 por página; resultado con cantidad disponible, precios, ubicación, días restantes y calificación; detalle); A1 sin resultados ("No encontramos productos" y "Quitar filtros"); A2 visitante sin sesión (búsqueda y detalle públicos; contactar llega con RF-04); A3 paginación ("Ver más") |
+| Caso de uso | UC-03: flujo básico (filtros opcionales de cultivo, variedad, provincia/distrito, unidad y fecha de cosecha; orden por precio por kilo, fecha de cosecha o calificación; 20 por página; resultado con cantidad disponible, precios, ubicación, días restantes y calificación; detalle); A1 sin resultados ("No encontramos productos" y "Quitar filtros"); A2 visitante sin sesión (búsqueda, precios y detalle públicos; sin botones de contacto, solo un aviso en el detalle); A3 paginación ("Ver más") |
 | Módulos | `publicacion` (dueño de `v_publicaciones_disponibles`); `catalogo` (filtros y nombre de la unidad) |
 | Tablas | `v_publicaciones_disponibles` (lectura; ya incluye `v_reputacion_usuario`); publicaciones, cultivos, variedades, provincias, distritos, unidades_medida (lectura) |
 | Triggers y restricciones | Ninguno (solo lectura). Índices `idx_publicacion_busqueda` e `idx_publicacion_precio_kg` |
@@ -80,7 +80,7 @@ Reglas aprobadas en el plan del slice 5: solo publicaciones con fecha límite ho
 
 | Elemento | Trazas |
 |---|---|
-| Caso de uso | UC-04: flujo básico (Escribir abre o reutiliza la conversación; mensajes y ofertas; aviso a la otra parte; consulta periódica; la conversación no se cierra); A1 WhatsApp (crea la conversación, suma el clic y abre `wa.me`); A2 sin acuerdo (la conversación queda); A3 oferta sobre publicación no disponible (422; el texto sigue); A4 remitente no autorizado (403). Paso 8 "Registrar acuerdo" → UC-05 (slice 7). UC-03 A2: el visitante va a "Ingresar" y vuelve a la cosecha |
+| Caso de uso | UC-04: flujo básico (Escribir abre o reutiliza la conversación; mensajes y ofertas; aviso a la otra parte; consulta periódica; la conversación no se cierra); A1 WhatsApp (crea la conversación, suma el clic y abre `wa.me`); A2 sin acuerdo (la conversación queda); A3 oferta sobre publicación no disponible (422; el texto sigue); A4 remitente no autorizado (403). Paso 8 "Registrar acuerdo" → UC-05 (slice 7). UC-03 A2: el visitante no ve Escribir ni WhatsApp |
 | Módulos | `mensajeria` (dueño); `publicacion` (`PublicacionConsultaService`: publicación en cualquier estado, ids del agricultor); `usuario` (`UsuarioConsultaService`: nombre, negocio y celular); `notificacion` (`NotificacionService.crear`, avisos MENSAJE y OFERTA) |
 | Tablas | conversaciones, mensajes, notificaciones (escritura); `v_publicaciones_disponibles`, usuarios, compradores (lectura) |
 | Triggers y restricciones | `trg_conversaciones_bi` (solo PUBLICADA), `trg_mensajes_bi` (remitente participa; OFERTA solo con PUBLICADA); `uk_conversacion_pub_comprador`, `chk_conversacion_canal`, `chk_conversacion_clics`, `chk_mensaje_tipo`, `chk_notificacion_tipo` |

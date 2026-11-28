@@ -127,6 +127,18 @@ public class NotificacionService {
         return notificaciones.marcarTodasLeidas(idUsuario);
     }
 
+    /**
+     * Marca como leídos los avisos de vencimiento de una cosecha que ya no está a la venta (retirada o vendida).
+     *
+     * @param idUsuario     agricultor dueño de la cosecha
+     * @param idPublicacion cosecha del aviso
+     * @return avisos marcados
+     */
+    @Transactional
+    public int marcarVencimientosLeidos(long idUsuario, long idPublicacion) {
+        return notificaciones.marcarVencimientosLeidos(idUsuario, idPublicacion);
+    }
+
     private static NotificacionDto aDto(Notificacion n) {
         return new NotificacionDto(n.getId(), n.getTipo().name(), n.getTitulo(), n.getContenido(),
                 n.getIdReferencia(), n.isLeida(), n.getFechaCreacion());

@@ -62,4 +62,16 @@ public interface NotificacionRepository extends JpaRepository<Notificacion, Long
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Notificacion n set n.leida = true where n.idUsuario = :idUsuario and n.leida = false")
     int marcarTodasLeidas(Long idUsuario);
+
+    /**
+     * Marca como leídos los avisos de vencimiento (POR_VENCER) de un usuario sobre una cosecha.
+     *
+     * @param idUsuario    usuario dueño de la cosecha
+     * @param idReferencia publicación del aviso
+     * @return avisos marcados
+     */
+    @Modifying(flushAutomatically = true)
+    @Query("update Notificacion n set n.leida = true where n.idUsuario = :idUsuario and n.idReferencia = :idReferencia "
+            + "and n.tipo = pe.agroconecta.notificacion.dominio.TipoNotificacion.POR_VENCER and n.leida = false")
+    int marcarVencimientosLeidos(Long idUsuario, Long idReferencia);
 }

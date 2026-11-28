@@ -1,8 +1,9 @@
 /**
  * Detalle de una publicación (UC-03 paso 7). Pública. GET /api/v1/publicaciones/{id}.
- * "Escribir" y "WhatsApp" (RF-04) para el comprador o el visitante, mientras la cosecha está PUBLICADA.
+ * "Escribir" y "WhatsApp" (RF-04) solo para el comprador, mientras la cosecha está PUBLICADA.
  */
 import { api } from '../api.js';
+import { obtenerSesion } from '../comun/sesion.js';
 import { mostrarAlerta } from '../comun/formulario.js';
 import { fechaCorta, soles } from './borrador.js';
 import { etiquetaVence, textoCalificacion, textoDisponible, titulo } from './resultado.js';
@@ -44,6 +45,11 @@ async function cargar() {
                 mostrarAlerta(document.getElementById('alerta'), mensaje, 'error');
                 document.getElementById('alerta').focus();
             }));
+        } else if (p.estado === 'PUBLICADA' && !obtenerSesion()) {
+            const aviso = document.createElement('p');
+            aviso.className = 'ac-suave';
+            aviso.textContent = 'Para contactar al agricultor, inicie sesión como comprador.';
+            document.getElementById('contacto').replaceChildren(aviso);
         }
         document.getElementById('detalle').hidden = false;
         mostrarReputacion(document.getElementById('reputacion'), p.idAgricultor,

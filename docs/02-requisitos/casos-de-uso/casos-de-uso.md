@@ -151,7 +151,7 @@ Módulo: [módulo de pe.agroconecta]
 - El sistema muestra "No encontramos productos con esos filtros" y sugiere quitar filtros.
 
 **A2 — Visitante sin sesión:**
-- Puede buscar y ver el detalle, pero "Contactar" y "WhatsApp" lo llevan a iniciar sesión o registrarse (UC-10).
+- Puede buscar, ver los precios y el detalle. No ve "Contactar" ni "WhatsApp": en el detalle se le indica que, para contactar al agricultor, debe iniciar sesión como comprador (UC-10).
 
 **A3 — Paginación:**
 - El usuario cambia de página; el sistema carga los siguientes 20 resultados.
