@@ -1560,3 +1560,108 @@ body.ac-con-barra .ac-pantalla {
     font-size: 1.5rem;
     font-weight: 600;
 }
+
+/* ===== Acceso y registro (diseño de Stitch, paleta de la guía) ===== */
+.ac-marca-bloque {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    margin: .5rem 0 1.25rem;
+    text-align: center;
+}
+
+.ac-marca-bloque .ac-marca {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.ac-marca-icono {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--ac-superficie);
+    border: 1px solid var(--ac-linea);
+    box-shadow: 0 2px 6px rgba(44, 60, 70, .08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ac-verde);
+}
+
+.ac-marca-icono .ac-icono {
+    width: 36px;
+    height: 36px;
+}
+
+.ac-tarjeta-formulario {
+    background: var(--ac-superficie);
+
+    border-radius: 16px;
+    padding: 1.5rem 1.25rem;
+    box-shadow: 0 1px 3px rgba(44, 60, 70, .06);
+}
+
+.ac-pildora-rol {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    margin-bottom: .5rem;
+    padding: .25rem .75rem;
+    border-radius: 999px;
+    background: var(--ac-verde-claro);
+    color: var(--ac-verde-oscuro);
+    font-size: .9375rem;
+    font-weight: 600;
+}
+
+.ac-separador-texto {
+    margin: 1.5rem 0 .75rem;
+    text-align: center;
+    color: var(--ac-texto-suave);
+}
+
+.ac-tendencia {
+    padding: .25rem .625rem;
+    border-radius: 999px;
+    background: var(--ac-fondo);
+}
+
+.ac-tendencia-sube {
+    background: var(--ac-verde-claro);
+}
+
+.ac-tendencia-baja {
+    background: var(--ac-error-claro);
+}
+
+.ac-tarjeta-precio {
+    box-shadow: 0 1px 2px rgba(44, 60, 70, .05);
+}
+
+.ac-publica {
+    max-width: 480px;
+}
+
+@media (min-width: 768px) {
+    .ac-publica {
+        max-width: none;
+        padding-left: clamp(1rem, 4vw, 2rem);
+        padding-right: clamp(1rem, 4vw, 2rem);
+    }
+
+    .ac-publica > * {
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .ac-publica > .btn {
+        display: flex;
+    }
+
+    .ac-publica .ac-precios {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
