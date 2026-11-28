@@ -1,21 +1,16 @@
 /**
- * Botones "Escribir" y "WhatsApp" de una cosecha (RF-04, UC-04 pasos 1–3 y A1). Solo los ve el comprador o el
- * visitante; al visitante lo llevan a "Ingresar" y luego de vuelta a la misma página (UC-03 A2).
+ * Botones "Escribir" y "WhatsApp" de una cosecha (RF-04, UC-04 pasos 1–3 y A1). Solo los ve el comprador;
+ * el visitante sin sesión solo consulta (UC-03 A2).
  * POST /api/v1/conversaciones y POST /api/v1/conversaciones/whatsapp.
  */
 import { api } from '../api.js';
-import { obtenerSesion, rutaIngresar } from '../comun/sesion.js';
+import { obtenerSesion } from '../comun/sesion.js';
 import { ponerIconoYTexto } from '../comun/iconos.js';
 import { marcarOcupado } from '../comun/formulario.js';
 
-/** @returns {boolean} true si el usuario de la sesión puede contactar (comprador o visitante) */
+/** @returns {boolean} true si el usuario de la sesión es comprador */
 export function puedeContactar() {
-    const sesion = obtenerSesion();
-    return !sesion || sesion.usuario.rol === 'COMPRADOR';
-}
-
-function irAIngresar() {
-    window.location.assign(rutaIngresar(window.location.pathname + window.location.search));
+    return obtenerSesion()?.usuario.rol === 'COMPRADOR';
 }
 
 /**
@@ -26,10 +21,6 @@ function irAIngresar() {
  * @param {(mensaje: string) => void} alFallar muestra el error
  */
 export async function escribir(idPublicacion, boton, alFallar) {
-    if (!obtenerSesion()) {
-        irAIngresar();
-        return;
-    }
     marcarOcupado(boton, true, 'Abriendo…');
     try {
         const conversacion = await api.post('/conversaciones', { idPublicacion });
@@ -48,10 +39,6 @@ export async function escribir(idPublicacion, boton, alFallar) {
  * @param {(mensaje: string) => void} alFallar muestra el error
  */
 export async function whatsapp(idPublicacion, boton, alFallar) {
-    if (!obtenerSesion()) {
-        irAIngresar();
-        return;
-    }
     marcarOcupado(boton, true, 'Abriendo…');
     try {
         const { enlace } = await api.post('/conversaciones/whatsapp', { idPublicacion });
