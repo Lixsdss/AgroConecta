@@ -1,7 +1,8 @@
 # ADR-005: Destino de despliegue
 
-**Estado:** Pendiente  
+**Estado:** Aceptado (despliegue inicial en un servidor compartido; el acceso público está pendiente)  
 **Fecha de registro:** 27 de septiembre de 2026  
+**Fecha de decisión:** 28 de noviembre de 2026  
 **Fecha límite de decisión:** antes de la semana 15 del curso  
 **Responsable:** equipo AgroConecta
 
@@ -11,37 +12,45 @@ AgroConecta se entrega como un único WAR (Spring Boot 4.1.1, Java 21) que se de
 
 El proyecto tiene la restricción de **costo cero** (SRS §4.1): no se puede pagar hosting, base de datos gestionada ni servicios externos.
 
-El walking skeleton (RF-08) debía quedar desplegado apenas funcionara, pero la decisión se pospone hasta tener el primer slice terminado.
+Las opciones gratuitas revisadas fueron: el servidor de la universidad, una máquina virtual de Oracle Cloud "Always Free", Google Cloud e2-micro, créditos para estudiantes de DigitalOcean y plataformas gestionadas (Railway, Render, Fly.io). Las plataformas gestionadas se descartaron porque se duermen o no permiten los objetos de base de datos que pide el punto 2; Oracle y Google se descartaron por sus límites y por el riesgo de cargos; el servidor de la universidad no se confirmó a tiempo.
 
 ## Requisitos que debe cumplir el destino
 
-| # | Requisito | Motivo |
-|---|---|---|
-| 1 | Gratuito durante todo el curso (sin tarjeta que genere cargos, o con límites que lo garanticen) | Costo cero |
-| 2 | MySQL 8.0+ o MariaDB 10.6+ con permiso para crear **triggers, funciones, procedimientos y eventos** | Reglas de negocio en la BD |
-| 3 | `event_scheduler=ON` de forma persistente | `ev_tareas_diarias` (RF-07, RF-10) |
-| 4 | Usuario de aplicación con CREATE, ALTER, INDEX, REFERENCES, TRIGGER, EVENT, CREATE VIEW, CREATE ROUTINE y ALTER ROUTINE; con binlog activo, `log_bin_trust_function_creators=1` o privilegio equivalente | Flyway aplica V1 con esos objetos |
-| 5 | Java 21 y un Tomcat compatible con Spring Boot 4.1 (Jakarta Servlet 6.1, Tomcat 11) | Empaquetado WAR |
-| 6 | Variables de entorno para `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET` | Sin secretos en Git |
-| 7 | HTTPS con certificado gratuito (Let's Encrypt) | SRS §9.3 |
-| 8 | Acceso para verificar `/actuator/health` con un monitor externo gratuito | RNF-06 |
-| 9 | Zona horaria configurable a America/Lima | El evento corre a las 06:00 hora del servidor |
-| 10 | Compresión gzip en Tomcat para HTML, CSS, JS, JSON y SVG (`compression="on"` en el conector, o en el proxy HTTPS delante de Tomcat) | RNF-01: carga en menos de 3 s con 4G. En un WAR la propiedad `server.compression` de Spring Boot no se aplica; la configura el servidor |
+| # | Requisito | Motivo | Estado |
+|---|---|---|---|
+| 1 | Gratuito durante todo el curso (sin tarjeta que genere cargos, o con límites que lo garanticen) | Costo cero | **No verificado.** El servidor es de un tercero que dio permiso; el equipo no tiene un contrato de costo ni un límite escrito. Pendiente de confirmar con el dueño. |
+| 2 | MySQL 8.0+ o MariaDB 10.6+ con permiso para crear triggers, funciones, procedimientos y eventos | Reglas de negocio en la BD | **Cumple.** MariaDB 10.11.14 instalado en el espacio del usuario. Flyway aplicó y validó las 3 migraciones en el arranque. |
+| 3 | `event_scheduler=ON` de forma persistente | `ev_tareas_diarias` (RF-07, RF-10) | **Configurado, no verificado en el servidor.** Está en `my.cnf` (`event_scheduler=ON`). Falta comprobar `SELECT @@event_scheduler;` con el usuario `root`. |
+| 4 | Usuario de aplicación con CREATE, ALTER, INDEX, REFERENCES, TRIGGER, EVENT, CREATE VIEW, CREATE ROUTINE y ALTER ROUTINE; `log_bin_trust_function_creators=1` | Flyway aplica V1 con esos objetos | **Cumple.** `agroconecta_app` tiene `ALL PRIVILEGES` sobre `agroconecta.*` y `agroconecta_test.*`. `log_bin_trust_function_creators=1` está en `my.cnf`. |
+| 5 | Java 21 y Tomcat compatible con Spring Boot 4.1 (Tomcat 11) | Empaquetado WAR | **Cumple.** OpenJDK 21.0.13 y Tomcat 11.0.29, extraídos en el espacio del usuario. |
+| 6 | Variables de entorno para `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET` | Sin secretos en Git | **Cumple.** Las variables están en un archivo del servidor con permisos 600, fuera del repositorio. `JWT_SECRET` tiene 64 caracteres. |
+| 7 | HTTPS con certificado gratuito (Let's Encrypt) | SRS §9.3 | **Pendiente.** Requiere un dominio o subdominio y puertos 80 y 443, que el dueño del servidor debe abrir. |
+| 8 | Acceso para verificar `/actuator/health` con un monitor externo gratuito | RNF-06 | **Parcial.** `/actuator/health` responde `UP` dentro del servidor. El monitor externo no está configurado, porque el servicio aún no es público. |
+| 9 | Zona horaria configurable a America/Lima | El evento corre a las 06:00 hora del servidor | **Parcial.** Se define `TZ=America/Lima` en las variables. Falta confirmar la zona horaria del servidor de base de datos. |
+| 10 | Compresión gzip en Tomcat para HTML, CSS, JS, JSON y SVG | RNF-01: carga en menos de 3 s con 4G | **Pendiente.** No está configurada en el conector de Tomcat. |
 
-## Alternativas a evaluar
+## Alternativas evaluadas
 
-1. **Máquina virtual gratuita con Tomcat y MariaDB instalados por el equipo** (capa gratuita de un proveedor cloud o créditos académicos). Es la opción más probable: el equipo controla el servidor de BD, los privilegios y `event_scheduler`. Hay que verificar los límites de la capa gratuita, que no expire antes de noviembre de 2026 y el trabajo de administración (actualizaciones, respaldos, firewall).
-2. **Servidor de la universidad.** Sin costo, pero depende de que la universidad otorgue acceso con privilegios suficientes sobre MariaDB y permita exponer el servicio.
-3. **Plataforma gestionada (PaaS) con base de datos gestionada gratuita.** Solo es válida si la base de datos permite triggers, rutinas y eventos con `event_scheduler=ON`; muchas bases gestionadas o compartidas no lo permiten o no dan los privilegios necesarios. Debe comprobarse antes de considerarla.
+1. **Máquina virtual gratuita con Tomcat y MariaDB instalados por el equipo.** Oracle Cloud y Google Cloud se descartaron por sus límites actuales y el riesgo de cargos. Quedó como alternativa si el servidor compartido no se puede usar.
+2. **Servidor de la universidad.** Sin costo, pero depende de que la universidad otorgue acceso con privilegios suficientes sobre MariaDB y permita exponer el servicio. No hubo confirmación.
+3. **Plataforma gestionada (PaaS) con base de datos gestionada gratuita.** Se descartó: Railway, Render y similares no garantizan `event_scheduler` ni los privilegios de rutinas, y sus planes gratuitos se duermen. Vercel tampoco ejecuta un WAR con base de datos.
+4. **Servidor compartido del equipo (VPS de un colaborador, con permiso del dueño).** Es la opción elegida para el despliegue inicial. Se usó sin permisos de administrador, por eso MariaDB, Java y Tomcat están instalados en el espacio del usuario, con puertos altos. Tiene dos límites: el acceso público depende del dueño, y el servidor es compartido con otro agente, así que la memoria de Java se limitó a 1 GB.
 
-Queda descartado cualquier destino que no permita los objetos del punto 2 o el evento del punto 3, porque obligaría a reimplementar reglas de la BD en Java, contra lo decidido en el SRS.
+Quedan descartados los destinos que no permiten los objetos del punto 2 o el evento del punto 3, porque obligarían a reimplementar reglas de la BD en Java, contra lo decidido en el SRS.
 
 ## Decisión
 
-**Pendiente.** Se tomará antes de la semana 15, después de probar el WAR y las migraciones V1 y V2 en el candidato elegido.
+Se acepta como **despliegue inicial** el servidor compartido del equipo, con la siguiente configuración:
+- MariaDB 10.11.14 en el espacio del usuario, escuchando solo en `127.0.0.1` y en el puerto 3307, con `event_scheduler=ON`, `utf8mb4_unicode_ci` y `log_bin_trust_function_creators=1`.
+- OpenJDK 21 y Tomcat 11 en el espacio del usuario. La aplicación se despliega como raíz de Tomcat, con el perfil `prod` y `SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MariaDBDialect`.
+- Memoria de Java limitada a 1 GB.
+
+El acceso público (dominio, HTTPS, puertos 80 y 443, gzip y monitor externo) queda **pendiente**, porque depende de que el dueño del servidor lo autorice y lo configure.
 
 ## Consecuencias
 
-- Hasta decidir, el sistema solo corre en local y en CI (`.github/workflows/ci.yml`, MariaDB en contenedor).
-- Cuando se decida, este ADR se actualiza a **Aceptado** con el destino, la versión de base de datos, los pasos de instalación y los de respaldo, y se documenta el despliegue en `docs/08-operacion/`.
-- El perfil `prod` ya lee toda la configuración de variables de entorno. Si el destino usa MariaDB 11 o superior con MySQL Connector/J, `prod` necesitará también fijar `spring.jpa.database-platform` (ver CLAUDE.md §6).
+- El sistema corre en el servidor compartido, y ya no solo en local y en CI (`.github/workflows/ci.yml`, MariaDB en contenedor). Sigue sin ser accesible desde internet.
+- Los requisitos 1, 3, 7, 8, 9 y 10 quedan abiertos hasta cerrar los pendientes de la tabla.
+- La configuración de respaldo y de monitoreo se documenta en `docs/08-operacion/despliegue.md`. Mientras no exista un respaldo verificado, no se puede dar por cerrado el despliegue.
+- Si el servidor compartido deja de estar disponible, el plan de respaldo es la alternativa de la máquina virtual gratuita, reconstruyendo los mismos pasos.
+- El perfil `prod` requiere fijar `spring.jpa.database-platform` para MariaDB 10.11, como se describe en CLAUDE.md §6. Hibernate avisa que esa propiedad ya no es necesaria para la versión de MariaDB detectada; hay que probar si puede quitarse sin romper el arranque.
