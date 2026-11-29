@@ -1,6 +1,6 @@
 # ADR-005: Destino de despliegue
 
-**Estado:** Aceptado (despliegue inicial en un servidor compartido; el acceso público está pendiente)  
+**Estado:** Aceptado (despliegue inicial en un servidor compartido, publicado en `https://s5.apioai.online/`)  
 **Fecha de registro:** 27 de septiembre de 2026  
 **Fecha de decisión:** 28 de noviembre de 2026  
 **Fecha límite de decisión:** antes de la semana 15 del curso  
@@ -24,8 +24,8 @@ Las opciones gratuitas revisadas fueron: el servidor de la universidad, una máq
 | 4 | Usuario de aplicación con CREATE, ALTER, INDEX, REFERENCES, TRIGGER, EVENT, CREATE VIEW, CREATE ROUTINE y ALTER ROUTINE; `log_bin_trust_function_creators=1` | Flyway aplica V1 con esos objetos | **Cumple.** `agroconecta_app` tiene `ALL PRIVILEGES` sobre `agroconecta.*` y `agroconecta_test.*`. `log_bin_trust_function_creators=1` está en `my.cnf`. |
 | 5 | Java 21 y Tomcat compatible con Spring Boot 4.1 (Tomcat 11) | Empaquetado WAR | **Cumple.** OpenJDK 21.0.13 y Tomcat 11.0.29, extraídos en el espacio del usuario. |
 | 6 | Variables de entorno para `DB_URL`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET` | Sin secretos en Git | **Cumple.** Las variables están en un archivo del servidor con permisos 600, fuera del repositorio. `JWT_SECRET` tiene 64 caracteres. |
-| 7 | HTTPS con certificado gratuito (Let's Encrypt) | SRS §9.3 | **Pendiente.** Requiere un dominio o subdominio y puertos 80 y 443, que el dueño del servidor debe abrir. |
-| 8 | Acceso para verificar `/actuator/health` con un monitor externo gratuito | RNF-06 | **Parcial.** `/actuator/health` responde `UP` dentro del servidor. El monitor externo no está configurado, porque el servicio aún no es público. |
+| 7 | HTTPS con certificado gratuito (Let's Encrypt) | SRS §9.3 | **Cumple en el dominio público.** `https://s5.apioai.online/` tiene un certificado de Let's Encrypt válido hasta el 12 de febrero de 2027. Según el dueño, el TLS lo termina su proxy en el host y reenvía al puerto 8024 de este contenedor, que a su vez llega al 8080 de Tomcat. Pendiente: confirmar esa configuración por escrito. |
+| 8 | Acceso para verificar `/actuator/health` con un monitor externo gratuito | RNF-06 | **Parcial.** `https://s5.apioai.online/actuator/health` responde `UP`. Falta configurar el monitor externo. |
 | 9 | Zona horaria configurable a America/Lima | El evento corre a las 06:00 hora del servidor | **Parcial.** Se define `TZ=America/Lima` en las variables. Falta confirmar la zona horaria del servidor de base de datos. |
 | 10 | Compresión gzip en Tomcat para HTML, CSS, JS, JSON y SVG | RNF-01: carga en menos de 3 s con 4G | **Pendiente.** No está configurada en el conector de Tomcat. |
 
@@ -45,12 +45,12 @@ Se acepta como **despliegue inicial** el servidor compartido del equipo, con la 
 - OpenJDK 21 y Tomcat 11 en el espacio del usuario. La aplicación se despliega como raíz de Tomcat, con el perfil `prod` y `SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MariaDBDialect`.
 - Memoria de Java limitada a 1 GB.
 
-El acceso público (dominio, HTTPS, puertos 80 y 443, gzip y monitor externo) queda **pendiente**, porque depende de que el dueño del servidor lo autorice y lo configure.
+El acceso público se publica en el dominio `s5.apioai.online`, con autorización del dueño del servidor (dada de palabra; pendiente de dejarla por escrito). Quedan pendientes el gzip, el monitor externo, la confirmación escrita de la configuración del proxy y el respaldo.
 
 ## Consecuencias
 
-- El sistema corre en el servidor compartido, y ya no solo en local y en CI (`.github/workflows/ci.yml`, MariaDB en contenedor). Sigue sin ser accesible desde internet.
-- Los requisitos 1, 3, 7, 8, 9 y 10 quedan abiertos hasta cerrar los pendientes de la tabla.
+- El sistema corre en el servidor compartido, y ya no solo en local y en CI (`.github/workflows/ci.yml`, MariaDB en contenedor). Es accesible públicamente en `https://s5.apioai.online/`.
+- Los requisitos 1, 3, 9 y 10 quedan abiertos, y los 7 y 8 quedan parciales, hasta cerrar los pendientes de la tabla.
 - La configuración de respaldo y de monitoreo se documenta en `docs/08-operacion/despliegue.md`. Mientras no exista un respaldo verificado, no se puede dar por cerrado el despliegue.
 - Si el servidor compartido deja de estar disponible, el plan de respaldo es la alternativa de la máquina virtual gratuita, reconstruyendo los mismos pasos.
 - El perfil `prod` requiere fijar `spring.jpa.database-platform` para MariaDB 10.11, como se describe en CLAUDE.md §6. Hibernate avisa que esa propiedad ya no es necesaria para la versión de MariaDB detectada; hay que probar si puede quitarse sin romper el arranque.

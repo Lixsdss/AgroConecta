@@ -51,6 +51,23 @@ kill <PID>
 ```
 No uses `pkill -f`: el patrón también coincide con el propio comando.
 
+## 3.1 Publicación en el dominio
+
+La aplicación se publica en `https://s5.apioai.online/`. La cadena de acceso es:
+
+```
+Internet → 443 (TLS, proxy del host del dueño) → puerto 8024 de este contenedor → 8080 (Tomcat)
+```
+
+- El certificado es de Let's Encrypt y vence el 12 de febrero de 2027. Hay que renovarlo antes de esa fecha, en el host del dueño.
+- El puerto 8024 lo configuró Hermes como reenvío hacia el 8080 de Tomcat. Los detalles de esa configuración hay que confirmarlos por escrito con el dueño.
+- No cambies el puerto de Tomcat para publicar: el reenvío depende de que Tomcat siga en el 8080.
+
+Para comprobar la publicación desde fuera:
+```bash
+curl -s https://s5.apioai.online/actuator/health    # debe devolver "status":"UP"
+```
+
 ## 4. Verificación
 
 ```bash
@@ -76,10 +93,10 @@ Para comprobar el planificador de eventos, con `root`: `SELECT @@event_scheduler
 
 ## 6. Pendientes antes de dar el despliegue por cerrado
 
-1. **Acceso público.** El dueño del servidor abre los puertos 80 y 443 y apunta un dominio o subdominio a esa dirección.
-2. **HTTPS con Let's Encrypt** sobre ese dominio, con Nginx o un proxy que el dueño configure, porque sin privilegios de administrador no se puede hacer desde la cuenta del equipo.
-3. **Compresión gzip** en el conector de Tomcat o en el proxy.
-4. **Monitor externo** gratuito que consulte `/actuator/health` del dominio público.
+1. **Acceso público.** Hecho: la aplicación responde en `https://s5.apioai.online/`.
+2. **HTTPS.** Hecho en el dominio, con certificado de Let's Encrypt. Pendiente: dejar por escrito la configuración del proxy y la fecha de renovación.
+3. **Compresión gzip** en el conector de Tomcat o en el proxy. Pendiente: medirla con una petición real.
+4. **Monitor externo** gratuito que consulte `https://s5.apioai.online/actuator/health`. Pendiente.
 5. **Respaldo.** Un `mysqldump` diario de `agroconecta` guardado fuera de la carpeta de datos, con prueba de restauración en `agroconecta_test`. Sin esto el despliegue no está completo.
 6. **Zona horaria del servidor de base de datos** en `America/Lima`, para que el evento de las 06:00 corra a la hora local.
 7. **Revisar `SPRING_JPA_DATABASE_PLATFORM`.** Hibernate avisa que la propiedad ya no es necesaria para la versión detectada. Hay que probar si puede quitarse sin romper el arranque.
