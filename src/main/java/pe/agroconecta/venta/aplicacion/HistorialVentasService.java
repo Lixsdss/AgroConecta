@@ -1,8 +1,5 @@
 package pe.agroconecta.venta.aplicacion;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import static pe.agroconecta.venta.infraestructura.EspecificacionesVentas.acordadaEntre;
 import static pe.agroconecta.venta.infraestructura.EspecificacionesVentas.contraparteContiene;
 import static pe.agroconecta.venta.infraestructura.EspecificacionesVentas.deUsuario;
@@ -18,6 +15,8 @@ import java.util.stream.Collectors;
 import com.google.common.base.Preconditions;
 
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -44,7 +43,6 @@ import pe.agroconecta.venta.infraestructura.VentaHistorialRepository;
 @Transactional(readOnly = true)
 public class HistorialVentasService {
     private static final Logger LOG = LoggerFactory.getLogger(HistorialVentasService.class);
-
 
     /** Ventas por página. */
     public static final int TAMANO_PAGINA = 20;

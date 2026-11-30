@@ -64,6 +64,20 @@ class MonitoreoIntegracionTest {
     }
 
     @Test
+    void prometheusRechazaAUnUsuarioQueNoEsAdministrador() throws Exception {
+        String respuesta = mvc.perform(post("/api/v1/auth/registro").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"rol":"AGRICULTOR","nombreCompleto":"Agricultor de monitoreo","celular":"914000019",
+                                 "idDistrito":1,"contrasena":"clave2026"}"""))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        String tokenAgricultor = JsonPath.read(respuesta, "$.token");
+
+        mvc.perform(get("/actuator/prometheus").header("Authorization", "Bearer " + tokenAgricultor))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void metricsYLoggersNoSeExponenSinAdministrador() throws Exception {
         mvc.perform(get("/actuator/metrics")).andExpect(status().isUnauthorized());
         mvc.perform(get("/actuator/loggers")).andExpect(status().isUnauthorized());

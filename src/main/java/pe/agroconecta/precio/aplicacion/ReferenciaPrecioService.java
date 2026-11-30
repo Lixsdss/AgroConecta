@@ -1,8 +1,5 @@
 package pe.agroconecta.precio.aplicacion;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -12,6 +9,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,7 +34,6 @@ import pe.agroconecta.precio.infraestructura.RangoPrecioPlataformaRepository;
 @Transactional(readOnly = true)
 public class ReferenciaPrecioService {
     private static final Logger LOG = LoggerFactory.getLogger(ReferenciaPrecioService.class);
-
 
     /** Antigüedad máxima, en días, de un precio para servir de referencia. */
     static final int DIAS_VIGENCIA = 7;

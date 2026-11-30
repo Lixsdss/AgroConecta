@@ -1,8 +1,5 @@
 package pe.agroconecta.administracion.aplicacion;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -12,6 +9,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -37,7 +36,6 @@ import pe.agroconecta.publicacion.aplicacion.VistaModeracion;
 @Transactional(readOnly = true)
 public class PanelService {
     private static final Logger LOG = LoggerFactory.getLogger(PanelService.class);
-
 
     /** Publicaciones de la cola que muestra el panel. */
     static final int EN_COLA = 3;
