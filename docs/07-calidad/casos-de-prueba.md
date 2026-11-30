@@ -1,0 +1,40 @@
+# Casos de prueba por caso de uso
+
+Cada caso de uso tiene dos casos de prueba: el flujo principal (`.1`) y un flujo alterno o de validación (`.2`). Cada caso apunta a pruebas automatizadas que existen en el repositorio; no hay casos sin prueba.
+
+- **Tipo:** todas son pruebas de integración contra MariaDB (`agroconecta_test`, perfil `test`), con la API, la seguridad, los servicios y los triggers reales. Cada prueba se revierte al terminar.
+- **Resultado:** todas pasaron en la última ejecución de `./mvnw clean verify` (29 de noviembre de 2026: 268 pruebas, 0 fallos, 0 errores, 0 omitidas) y en la CI de GitHub.
+- **Ruta de las clases:** `src/test/java/pe/agroconecta/<modulo>/`.
+
+| ID | Caso de uso | Escenario | Resultado esperado | Prueba automatizada (Clase::método) | Resultado |
+|---|---|---|---|---|---|
+| CP-01.1 | UC-01 Publicar cosecha | El agricultor publica una cosecha en jabas con el peso por jaba | 201; la publicación nace PUBLICADA con kilos, precio por kilo y fecha límite calculados | `PublicacionIntegracionTest::publicaEnJabasYCalculaKilosPrecioPorKiloYFechaLimite` | Pasó |
+| CP-01.2 | UC-01 Publicar cosecha | Datos inválidos: jaba sin peso, fecha límite pasada, fecha de cosecha futura | 422 o 400 con mensaje en español; no se crea la publicación | `PublicacionIntegracionTest::jabaSinPesoDevuelve422`, `::fechaLimitePasadaDevuelve422`, `::fechaDeCosechaFuturaDevuelve400` | Pasó |
+| CP-02.1 | UC-02 Consultar precios de referencia | El administrador carga y edita un precio; se consulta la tendencia | El precio se guarda y se muestra por kilo y por jaba con su tendencia | `PrecioIntegracionTest::cargaEditaYMuestraLaTendenciaEnKiloYEnJaba` | Pasó |
+| CP-02.2 | UC-02 Consultar precios de referencia | Precio duplicado, zona inválida, fecha futura o usuario que no es administrador | Se rechaza cada caso con su código (409, 422, 400 o 403) | `PrecioIntegracionTest::rechazaDuplicadoZonaInvalidaFechaFuturaYAQuienNoEsAdministrador` | Pasó |
+| CP-03.1 | UC-03 Buscar productos | Búsqueda pública con varios filtros, ordenada por precio por kilo | Resultados filtrados y ordenados, con los datos de cada publicación | `BusquedaIntegracionTest::combinaLosFiltrosYOrdenaPorPrecioPorKilo`, `::esPublicaYDevuelveLosDatosDeCadaResultado` | Pasó |
+| CP-03.2 | UC-03 Buscar productos | Búsqueda sin coincidencias y con parámetros inválidos | Página vacía; 400 para parámetros inválidos | `BusquedaIntegracionTest::sinResultadosDevuelvePaginaVacia`, `::rechazaParametrosInvalidosCon400` | Pasó |
+| CP-04.1 | UC-04 Contactar y negociar | El comprador abre la conversación y envía texto y una oferta | Una sola conversación por publicación; la otra parte recibe los avisos | `MensajeriaIntegracionTest::elCompradorAbreUnaSolaConversacionPorPublicacion`, `::textoYOfertaLlegan_YLaOtraParteRecibeAvisos` | Pasó |
+| CP-04.2 | UC-04 Contactar y negociar | Oferta mayor a lo disponible o sobre una publicación no disponible | 422; no se registra la oferta | `MensajeriaIntegracionTest::laOfertaNoSuperaLoDisponibleNiSeHaceSobreUnaPublicacionNoDisponible` | Pasó |
+| CP-05.1 | UC-05 Registrar el acuerdo | Acuerdo que agota los kilos de la publicación, y luego se cancela | La publicación pasa a VENDIDA y vuelve a estar disponible al cancelar | `VentaIntegracionTest::elAcuerdoQueAgotaLosKilosVendeLaPublicacionYCancelarLaDevuelve` | Pasó |
+| CP-05.2 | UC-05 Registrar el acuerdo | Unidad, peso, kilos, fecha o disponibilidad inválidos | Se rechaza con mensaje en español; no se crea la venta | `VentaIntegracionTest::validaUnidadPesoKilosFechaYDisponibilidad` | Pasó |
+| CP-06.1 | UC-06 Registrar entrega | Entrega con transporte hasta que el comprador confirma la recepción | Solo el comprador confirma; la línea de tiempo queda completa | `VentaIntegracionTest::conTransporteSoloElCompradorConfirmaYLaLineaDeTiempoQuedaCompleta` | Pasó |
+| CP-06.2 | UC-06 Registrar entrega (A1) | Recojo en chacra: el comprador confirma desde ACORDADA | La venta pasa a ENTREGADO y COMPLETADA en una sola acción | `VentaIntegracionTest::recojoEnChacra_ElCompradorConfirmaDesdeAcordada` | Pasó |
+| CP-07.1 | UC-07 Calificar la venta | Ambas partes califican una venta completada | Cada parte califica una sola vez; la reputación se actualiza | `CalificacionIntegracionTest::ambasPartesCalificanUnaVezLaVentaTerminada` | Pasó |
+| CP-07.2 | UC-07 Calificar la venta | Puntuación o comentario inválidos, o quien califica no es parte | Se rechaza cada caso | `CalificacionIntegracionTest::validaPuntuacionComentarioYParticipante` | Pasó |
+| CP-08.1 | UC-08 Ver historial de ventas | El usuario filtra su historial por grupo, contraparte y conversación | Solo aparecen sus ventas con los filtros aplicados | `VentaIntegracionTest::elHistorialFiltraPorGrupoContraparteYConversacion` | Pasó |
+| CP-08.2 | UC-08 Ver historial de ventas | El usuario exporta su historial | Archivo Excel con sus ventas | `VentaIntegracionTest::exportaElHistorialAExcel` | Pasó |
+| CP-09.1 | UC-09 Recibir alertas de vencimiento | El usuario lista sus avisos y los marca como leídos | Cuenta de no leídos correcta; los avisos se marcan leídos | `AvisosIntegracionTest::listaCuentaYMarcaComoLeidos` | Pasó |
+| CP-09.2 | UC-09 Recibir alertas de vencimiento | Acción rápida "Extender" sobre una cosecha vencida | La cosecha vuelve a estar PUBLICADA | `MisCosechasIntegracionTest::extenderDevuelveUnaVencidaALaVenta` | Pasó |
+| CP-10.1 | UC-10 Registrar usuario e iniciar sesión | Registro de agricultor e inicio de sesión con celular y contraseña | 201 con sesión y perfil; el login devuelve un token válido | `AuthIntegracionTest::registroDeAgricultorDevuelve201ConSesionYPerfil`, `::loginCorrectoDevuelveTokenValido` | Pasó |
+| CP-10.2 | UC-10 Registrar usuario e iniciar sesión | Login fallido, celular duplicado y cinco intentos fallidos seguidos | El login fallido no dice qué dato falló; 409 por duplicado; bloqueo con 429 | `AuthIntegracionTest::loginFallidoNoDiceQueDatoFallo`, `::celularDuplicadoDevuelve409`, `LimiteIntentosLoginIntegracionTest::cincoFallosBloqueanConCodigo429HastaQueVenceLaVentana` | Pasó |
+| CP-11.1 | UC-11 Gestionar la plataforma | El administrador oculta y vuelve a mostrar una publicación, y resuelve un reclamo | La publicación cambia de estado; el reclamo se resuelve una sola vez | `ModeracionIntegracionTest::ocultarLaBloqueaYVolverAMostrarLaDevuelve`, `AdministracionIntegracionTest::unaParteReclamaYElAdministradorLoResuelveUnaSolaVez` | Pasó |
+| CP-11.2 | UC-11 Gestionar la plataforma | Un usuario que no es administrador intenta moderar; suspensión que no cumple las reglas | 403 al moderar; la suspensión inválida se rechaza antes de llegar a la base | `ModeracionIntegracionTest::soloElAdministradorModera`, `AdministracionIntegracionTest::lasReglasDeSuspensionSeValidanAntesDeLaBaseDeDatos` | Pasó |
+| CP-12.1 | UC-12 Venta agrupada | El comprador envía una propuesta conjunta y cada agricultor responde | Reparto proporcional; cada agricultor recibe su parte y aviso; el comprador ve el avance | `VentaAgrupadaIntegracionTest::reparteCreaLasPartesYAvisaACadaAgricultor`, `::elAgricultorAceptaORechazaYElCompradorVeElAvance` | Pasó |
+| CP-12.2 | UC-12 Venta agrupada | Un agricultor acepta cuando ya no quedan kilos suficientes | Se rechaza la aceptación; no se sobrevende | `VentaAgrupadaIntegracionTest::alAceptarSeVerificaQueAunHayaKilos` | Pasó |
+
+## Lo que no cubre esta tabla
+
+- **Generación automática de las alertas POR_VENCER (UC-09).** La crea el evento diario `ev_tareas_diarias` de la base de datos. Ninguna prueba ejecuta ese evento; las pruebas de UC-09 cubren la lista de avisos y las acciones rápidas.
+- **Pruebas de aceptación con usuarios.** Los casos de esta tabla son automatizados. No hay pruebas de aceptación formales con usuarios reales ni pruebas automatizadas en el navegador.
+- **Otras pruebas de cada clase.** Cada clase tiene más pruebas que las listadas aquí. La lista completa está en `docs/07-calidad/evidencia-pruebas.md` y en `target/surefire-reports/`.

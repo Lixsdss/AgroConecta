@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Pruebas de integración de RF-02 contra MariaDB: carga por formulario y archivo, edición, vistas
+ * Pruebas de integración de RF-02 (UC-02) contra MariaDB: carga por formulario y archivo, edición, vistas
  * {@code v_precios_vigentes} y {@code v_rango_precio_plataforma}, referencia y marca PRECIO_FUERA_RANGO.
  */
 @SpringBootTest
