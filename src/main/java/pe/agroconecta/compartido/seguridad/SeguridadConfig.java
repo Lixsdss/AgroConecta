@@ -58,6 +58,7 @@ public class SeguridadConfig {
                 .requestMatchers(HttpMethod.GET, ARCHIVOS_ESTATICOS).permitAll()
                 .requestMatchers(DOCUMENTACION_API).permitAll()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
+                .requestMatchers("/actuator/**").hasRole("ADMINISTRADOR")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(rs -> rs
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(convertidorDeRoles()))

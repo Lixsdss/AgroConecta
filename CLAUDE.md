@@ -36,7 +36,7 @@ If a requirement is ambiguous or the schema lacks something the code needs: **st
 ## 4. Tech stack
 
 - Java 21, Spring Boot 4.1.1, Maven Wrapper (`./mvnw`), packaging **WAR** (deployed on Tomcat; `ServletInitializer` must stay).
-- Spring Web (REST), Spring Data JPA (Hibernate), Validation, Actuator, Flyway (+ `flyway-mysql`). Architecture rules are verified only with ArchUnit (section 5).
+- Spring Web (REST), Spring Data JPA (Hibernate), Validation, Actuator (+ `micrometer-registry-prometheus`), Flyway (+ `flyway-mysql`). Architecture rules are verified only with ArchUnit (section 5).
 - Security: Spring Security + **OAuth2 Resource Server** with JWT signed with HMAC (HS256). Login is **mobile number (`celular`) + password** (BCrypt). Tokens are issued by the `usuario` module with `NimbusJwtEncoder`: `sub` = user ID, claim `roles`. The secret comes from the `JWT_SECRET` environment variable. No hand-written JWT filter and no JJWT.
 - On every authenticated request, the user must still be ACTIVO (SRS §9.1). Implement it as a JWT validator in `compartido.seguridad` that calls an interface `VerificadorEstadoUsuario` defined in `compartido.seguridad`; the `usuario` module implements it (primary-key lookup, no cache unless load tests require it). A SUSPENDIDO or INACTIVO user gets 401.
 - Libraries required by the course: Apache POI (`poi-ooxml`), Google Guava, Apache Commons Lang3, Logback (included by default).
@@ -215,7 +215,8 @@ Never reimplement these side effects in Java and never use `@Scheduled` for the 
   - 409: unique key duplicate (1062) or foreign key violation (1451, 1452), with a generic Spanish message.
   - 500: anything else, with a generic message; the detail is logged with Logback.
   - 401: missing/invalid token or user not ACTIVO. 403: wrong role or not the owner (Spring Security; the handler rethrows its exceptions). 404: not found.
-- Public endpoints: `POST /api/v1/auth/registro`, `POST /api/v1/auth/login`, `GET /api/v1/catalogo/**`, `GET /api/v1/publicaciones/**`, `GET /api/v1/precios/**`, `GET /api/v1/reputaciones/**` (reputation is shown in search and profiles, SRS §7.2), static files, `/actuator/health` (the only exposed Actuator endpoint), Swagger UI. Everything else requires JWT.
+- Public endpoints: `POST /api/v1/auth/registro`, `POST /api/v1/auth/login`, `GET /api/v1/catalogo/**`, `GET /api/v1/publicaciones/**`, `GET /api/v1/precios/**`, `GET /api/v1/reputaciones/**` (reputation is shown in search and profiles, SRS §7.2), static files, `/actuator/health` (the only public Actuator endpoint), Swagger UI. Everything else requires JWT.
+- Actuator (monitoring, `docs/08-operacion/plan-monitoreo.md`): `health`, `metrics`, `loggers` and `prometheus` are exposed; everything under `/actuator/**` except `health` requires the `ADMINISTRADOR` role. `beans` is exposed only in the `dev` profile. Do not expose more endpoints or make them public without approval.
 - Roles in the token claim `roles`: `AGRICULTOR`, `COMPRADOR`, `ADMINISTRADOR`. Use `@PreAuthorize` in controllers.
 - Keep `docs/05-api/endpoints.md` updated when adding endpoints.
 

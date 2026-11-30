@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ import pe.agroconecta.publicacion.aplicacion.VistaModeracion;
 @Service
 @Transactional(readOnly = true)
 public class PanelService {
+    private static final Logger LOG = LoggerFactory.getLogger(PanelService.class);
 
     /** Publicaciones de la cola que muestra el panel. */
     static final int EN_COLA = 3;
@@ -107,6 +110,7 @@ public class PanelService {
      * @return archivo {@code AgroConecta_Panel_{fecha}.xlsx}
      */
     public ArchivoPanelDto exportar() {
+        LOG.info("Exportación del panel administrativo solicitada");
         List<VentaMensualDto> meses = ventasMensuales.findAll(Sort.by(Sort.Order.desc("id.mes"),
                 Sort.Order.asc("cultivo"))).stream().map(PanelService::aDto).toList();
         List<EmbudoDto> embudo = embudo(conversiones

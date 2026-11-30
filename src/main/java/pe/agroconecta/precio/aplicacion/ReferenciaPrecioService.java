@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +33,7 @@ import pe.agroconecta.precio.infraestructura.RangoPrecioPlataformaRepository;
 @Service
 @Transactional(readOnly = true)
 public class ReferenciaPrecioService {
+    private static final Logger LOG = LoggerFactory.getLogger(ReferenciaPrecioService.class);
 
     /** Antigüedad máxima, en días, de un precio para servir de referencia. */
     static final int DIAS_VIGENCIA = 7;
@@ -105,9 +108,16 @@ public class ReferenciaPrecioService {
     public EvaluacionPrecio evaluar(int idCultivo, int idDistrito, BigDecimal precioKg) {
         return referencia(idCultivo, idDistrito).map(r -> {
             if (precioKg.compareTo(r.minimoKg()) < 0) {
+                LOG.warn("Precio por kilo bajo la referencia: cultivo {}, distrito {}, precio {}, mínimo {}",
+                        idCultivo, idDistrito, precioKg, r.minimoKg());
                 return EvaluacionPrecio.BAJO;
             }
-            return precioKg.compareTo(r.maximoKg()) > 0 ? EvaluacionPrecio.ALTO : EvaluacionPrecio.DENTRO;
+            if (precioKg.compareTo(r.maximoKg()) > 0) {
+                LOG.warn("Precio por kilo sobre la referencia: cultivo {}, distrito {}, precio {}, máximo {}",
+                        idCultivo, idDistrito, precioKg, r.maximoKg());
+                return EvaluacionPrecio.ALTO;
+            }
+            return EvaluacionPrecio.DENTRO;
         }).orElse(EvaluacionPrecio.SIN_REFERENCIA);
     }
 
