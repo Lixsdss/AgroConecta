@@ -250,3 +250,23 @@ Se harán cuando ADR-005 esté decidido y la aplicación esté publicada:
 ## 9. Conclusión
 
 En el entorno local, AgroConecta tiene una base de seguridad sólida: los tokens no se pueden falsificar, el control de roles y de dueño del recurso funciona en todos los casos probados, no se encontró inyección SQL, los errores no exponen detalles internos y los logs no guardan secretos ni datos personales completos. Los hallazgos de mayor prioridad son la **actualización de dependencias (H-01)** y las **cabeceras de seguridad (H-02)**; ambos se corrigen con cambios pequeños. La evaluación queda completa cuando se ejecuten las pruebas de la sección 7 sobre el despliegue con HTTPS.
+
+## 10. Observaciones levantadas (30 de noviembre de 2026)
+
+| Hallazgo | Corrección | Evidencia | Estado |
+|---|---|---|---|
+| H-01 — Jackson 3 vulnerable (Alta) | `jackson-bom.version` fijado en **3.1.8** en el `pom.xml` (la versión que incluye Spring Boot 4.1.3), sobre Spring Boot 4.1.1 | El WAR contiene `jackson-databind-3.1.8.jar` y `jackson-core-3.1.8.jar` | Levantada |
+| H-02 — Faltan cabeceras de seguridad (Media) | `SeguridadConfig` envía `Content-Security-Policy`, `Referrer-Policy: strict-origin-when-cross-origin` y `Permissions-Policy`. Antes se comprobó que ninguna página tiene scripts, estilos ni manejadores en línea ni recursos externos | `CabecerasSeguridadIntegracionTest` (2 pruebas): las cabeceras llegan en la API y en las páginas estáticas | Levantada |
+| H-03 — Jackson 2 vulnerable, traído por springdoc (Baja) | `jackson-2-bom.version` fijado en **2.21.8** | El WAR contiene `jackson-databind-2.21.8.jar` y `jackson-core-2.21.8.jar` | Levantada |
+| H-04 — Guava 33.7.1 vulnerable (Baja) | `guava.version` cambiado a **33.7.2-jre** | El WAR contiene `guava-33.7.2-jre.jar` | Levantada |
+| H-05 — Validación antes que el rol (Baja) | — | — | Pendiente (opcional) |
+| H-06 — Etiquetas HTML guardadas en texto (Informativa) | Mitigada por la política de contenido de H-02; el frontend sigue usando `textContent` | — | Mitigada |
+| H-07 — Sin caché en archivos estáticos (Informativa) | — | — | Pendiente |
+
+Además, desde el informe original:
+- **HTTPS:** la aplicación está publicada en `https://s5.apioai.online/` con certificado de Let's Encrypt.
+- **Actuator:** `metrics`, `loggers` y `prometheus` exigen rol `ADMINISTRADOR`; sin token responden 401, y con un usuario sin ese rol responden 403 (`MonitoreoIntegracionTest`).
+
+Verificación tras las correcciones: `./mvnw clean verify` con 270 pruebas, 0 fallos y la regla de cobertura cumplida.
+
+**No verificado:** no se repitió el análisis de dependencias con OSV sobre las versiones nuevas, ni el escaneo con OWASP ZAP. Las versiones elegidas son las que el propio informe recomienda como corregidas.

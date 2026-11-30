@@ -11,6 +11,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
 /**
  * Seguridad HTTP: API stateless protegida con JWT (OAuth2 Resource Server), endpoints públicos de CLAUDE.md §8
@@ -28,6 +29,13 @@ public class SeguridadConfig {
     };
 
     private static final String[] DOCUMENTACION_API = {"/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"};
+
+    /** Política de contenido: solo recursos del propio dominio; imágenes {@code data:} para los íconos de Bootstrap. */
+    static final String POLITICA_CONTENIDO = "default-src 'self'; img-src 'self' data:; object-src 'none'; "
+            + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
+    /** Funciones del navegador que la aplicación no usa y se bloquean. */
+    static final String POLITICA_PERMISOS = "camera=(), microphone=(), geolocation=()";
 
     /** Crea la configuración de seguridad. */
     public SeguridadConfig() {
@@ -51,6 +59,10 @@ public class SeguridadConfig {
             .formLogin(AbstractHttpConfigurer::disable)
             .logout(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .headers(h -> h
+                .contentSecurityPolicy(csp -> csp.policyDirectives(POLITICA_CONTENIDO))
+                .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                .permissionsPolicyHeader(p -> p.policy(POLITICA_PERMISOS)))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/registro", "/api/v1/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/catalogo/**", "/api/v1/publicaciones/**",
