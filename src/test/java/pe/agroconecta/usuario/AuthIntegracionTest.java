@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Pruebas de integración de RF-08 contra MariaDB ({@code agroconecta_test}): API, seguridad, servicios, triggers
+ * Pruebas de integración de RF-08 (UC-10) contra MariaDB ({@code agroconecta_test}): API, seguridad, servicios, triggers
  * y formato de errores. Cada prueba se revierte al terminar.
  */
 @SpringBootTest
