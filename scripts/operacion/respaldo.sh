@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+echo "== $(date -Is) $(basename "$0")"
+
 BASE="$HOME/opt/mariadb/usr"
 DESTINO="${RESPALDO_DIR:-$HOME/respaldos/agroconecta}"
 OPCIONES="${RESPALDO_CNF:-$HOME/.config/agroconecta/respaldo.cnf}"

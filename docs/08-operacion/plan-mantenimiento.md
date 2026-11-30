@@ -70,13 +70,25 @@ Para restaurar `agroconecta` en producción: detener Tomcat con `detener.sh`, re
 
 ## 4. Tareas programadas
 
-El servidor **no tiene cron** (no existe `crontab` en el contenedor). Por eso las tareas automáticas no están programadas todavía; la forma de programarlas está pendiente de decisión (sección 6).
+Las tareas automáticas se programan con cron, con el crontab del usuario `compa`. El archivo está en el repositorio, `scripts/operacion/compa.crontab`, y se copia a `~/agroconecta/scripts/compa.crontab`:
+
+```
+0 8 * * *  respaldo.sh   -> ~/agroconecta/logs/cron-respaldo.log
+30 8 * * * verificar.sh  -> ~/agroconecta/logs/cron-verificar.log
+@reboot    sleep 30 && arrancar.sh -> ~/agroconecta/logs/cron-arranque.log
+```
+
+- **Hora:** el contenedor está en UTC. `0 8 * * *` corresponde a las 3:00 de Lima (UTC−5) y `30 8 * * *` a las 3:30.
+- **Instalación de cron:** la hace el dueño del servidor, con root: instalar el paquete `cron`, arrancar el servicio y añadir en el cron del host una línea `@reboot` que vuelva a arrancar cron cuando se reinicie el contenedor.
+- **Cargar las tareas:** con cron instalado, `compa` las carga sin root: `crontab ~/agroconecta/scripts/compa.crontab`, y las revisa con `crontab -l`.
+- **Evidencia:** cada script escribe la fecha y su nombre al empezar, así que los registros de `~/agroconecta/logs/` muestran cada ejecución.
 
 | Tarea | Frecuencia | Cómo | Responsable |
 |---|---|---|---|
-| Respaldo de la base | Diaria | `respaldo.sh` | Programación pendiente |
-| Verificación de salud, disco y respaldos | Diaria | `verificar.sh` | Programación pendiente |
-| Disponibilidad externa | Cada 5 minutos | Monitor externo sobre `/actuator/health` | Equipo (monitor por crear) |
+| Respaldo de la base | Diaria, 3:00 de Lima | cron → `respaldo.sh` | Automático |
+| Verificación de salud, disco y respaldos | Diaria, 3:30 de Lima | cron → `verificar.sh` | Automático; el equipo revisa el registro |
+| Arranque tras un reinicio | Al iniciar cron | cron `@reboot` → `arrancar.sh` | Automático |
+| Disponibilidad externa (opcional) | Cada 5 minutos | Monitor externo sobre `/actuator/health` | Equipo, si se usa |
 | Copia del respaldo fuera del servidor | Semanal | Copiar el último archivo de `~/respaldos/agroconecta/` al equipo del responsable | Equipo |
 | Prueba de restauración | Mensual | Sección 3.3, sobre `agroconecta_test` | Equipo |
 | Revisión de eventos ERROR y WARN | Semanal | `grep -E " ERROR | WARN " ~/agroconecta/tomcat.log` | Equipo |
@@ -101,14 +113,11 @@ El servidor **no tiene cron** (no existe `crontab` en el contenedor). Por eso la
 
 ### 5.3 Después de un reinicio del servidor
 
-Como no hay cron, nada arranca solo. Hay que ejecutar `arrancar.sh` a mano y luego `verificar.sh`.
+Con cron en marcha, la tarea `@reboot` espera 30 segundos y ejecuta `arrancar.sh`, que arranca MariaDB y luego Tomcat. Después se revisa `~/agroconecta/logs/cron-arranque.log` y se ejecuta `verificar.sh`. Si cron no estuviera corriendo, hay que ejecutar `arrancar.sh` a mano.
 
 ## 6. Pendientes
 
-1. **Programar las tareas automáticas.** Opciones sin cron en el contenedor:
-   - Que el dueño del servidor las programe en el host (la opción más robusta).
-   - Un proceso propio en el contenedor que espere hasta la hora y ejecute los scripts (se pierde si el contenedor se reinicia).
-   - Ejecutarlas desde el equipo de una persona del equipo por SSH (depende de que ese equipo esté encendido).
-2. **Primer respaldo y primera prueba de restauración**, después de crear `respaldo.cnf`.
-3. **Primera copia del respaldo fuera del servidor.**
-4. **Arranque automático tras un reinicio**, con la misma decisión del punto 1.
+1. **Instalar cron en el contenedor** (dueño del servidor, con root) y cargar `compa.crontab`.
+2. **Primera ejecución automática** del respaldo y de la verificación, comprobada en los registros.
+3. **Primera prueba de restauración** en `agroconecta_test`.
+4. **Primera copia del respaldo fuera del servidor.**

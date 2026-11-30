@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+echo "== $(date -Is) $(basename "$0")"
+
 BASE_DB="$HOME/opt/mariadb/usr"
 TOMCAT="$HOME/opt/tomcat"
 ENTORNO="$HOME/agroconecta/entorno.sh"
@@ -15,7 +17,7 @@ puerto_abierto() {
 
 if [ -z "$(pid_de '[s]bin/mariadbd')" ]; then
     LD_LIBRARY_PATH="$BASE_DB/lib/x86_64-linux-gnu" nohup setsid "$BASE_DB/sbin/mariadbd" \
-        --defaults-file="$HOME/opt/mariadb/my.cnf" --user="$USER" \
+        --defaults-file="$HOME/opt/mariadb/my.cnf" --user="$(id -un)" \
         > "$HOME/datos/mariadb/logs/arranque.log" 2>&1 < /dev/null &
     for _ in $(seq 1 30); do
         puerto_abierto 3307 && break

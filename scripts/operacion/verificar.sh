@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+echo "== $(date -Is) $(basename "$0")"
+
 RESPALDOS="${RESPALDO_DIR:-$HOME/respaldos/agroconecta}"
 estado=0
 
