@@ -30,6 +30,15 @@ Los paquetes de origen están en `~/db-descargas` (MariaDB y MySQL) y en `~/desc
 
 ## 3. Arranque y parada
 
+La forma recomendada es usar los scripts de `~/agroconecta/scripts/`, descritos en [plan-mantenimiento.md](plan-mantenimiento.md):
+```bash
+~/agroconecta/scripts/arrancar.sh       # arranca MariaDB y Tomcat si no corren, y espera la salud
+~/agroconecta/scripts/detener.sh        # detiene Tomcat; con --con-base también MariaDB
+~/agroconecta/scripts/verificar.sh      # procesos, salud, disco y último respaldo
+```
+
+Los comandos manuales equivalentes son estos.
+
 Iniciar MariaDB (en segundo plano, sin sesión propia):
 ```bash
 export LD_LIBRARY_PATH=~/opt/mariadb/usr/lib/x86_64-linux-gnu
@@ -43,13 +52,13 @@ export CATALINA_OPTS="-Xmx1024m"
 nohup setsid ~/opt/tomcat/bin/catalina.sh run > ~/agroconecta/tomcat.log 2>&1 < /dev/null &
 ```
 
-Detener, buscando primero el PID con `pgrep`:
+Detener, buscando primero el PID con `ps`:
 ```bash
-pgrep -f '[c]atalina'        # Tomcat
-pgrep -f '[m]ariadbd'        # MariaDB
+ps -eo pid,args | grep '[o]rg.apache.catalina.startup.Bootstrap'   # Tomcat
+ps -eo pid,args | grep '[s]bin/mariadbd'                           # MariaDB
 kill <PID>
 ```
-No uses `pkill -f`: el patrón también coincide con el propio comando.
+No uses `pkill -f` ni `pgrep -f '[c]atalina'` dentro de un comando enviado por SSH: el patrón coincide con el propio comando remoto, que contiene `catalina.sh`, y da un falso positivo. Eso detuvo a medias el despliegue del 30 de noviembre de 2026.
 
 ## 3.1 Publicación en el dominio
 

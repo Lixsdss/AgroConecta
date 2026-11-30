@@ -1,0 +1,7 @@
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+MAILTO=""
+
+0 8 * * * /home/compa/agroconecta/scripts/respaldo.sh >> /home/compa/agroconecta/logs/cron-respaldo.log 2>&1
+30 8 * * * /home/compa/agroconecta/scripts/verificar.sh >> /home/compa/agroconecta/logs/cron-verificar.log 2>&1
+@reboot sleep 30 && /home/compa/agroconecta/scripts/arrancar.sh >> /home/compa/agroconecta/logs/cron-arranque.log 2>&1
