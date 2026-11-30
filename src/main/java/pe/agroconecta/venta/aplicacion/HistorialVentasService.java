@@ -1,5 +1,8 @@
 package pe.agroconecta.venta.aplicacion;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import static pe.agroconecta.venta.infraestructura.EspecificacionesVentas.acordadaEntre;
 import static pe.agroconecta.venta.infraestructura.EspecificacionesVentas.contraparteContiene;
 import static pe.agroconecta.venta.infraestructura.EspecificacionesVentas.deUsuario;
@@ -40,6 +43,8 @@ import pe.agroconecta.venta.infraestructura.VentaHistorialRepository;
 @Service
 @Transactional(readOnly = true)
 public class HistorialVentasService {
+    private static final Logger LOG = LoggerFactory.getLogger(HistorialVentasService.class);
+
 
     /** Ventas por página. */
     public static final int TAMANO_PAGINA = 20;
@@ -115,6 +120,7 @@ public class HistorialVentasService {
      * @throws ReglaNegocioException      si hay más de 5000 ventas
      */
     public ArchivoDto exportar(long idUsuario, FiltroVentasDto filtro) {
+        LOG.info("Exportación de ventas solicitada por el usuario {}", idUsuario);
         Specification<VentaHistorial> condicion = condicion(idUsuario, filtro);
         if (historial.count(condicion) > MAXIMO_EXCEL) {
             throw new ReglaNegocioException(MENSAJE_EXCEL_GRANDE);

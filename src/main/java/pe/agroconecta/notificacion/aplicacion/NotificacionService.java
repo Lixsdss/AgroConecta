@@ -1,5 +1,8 @@
 package pe.agroconecta.notificacion.aplicacion;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.google.common.base.Preconditions;
 
 import org.apache.commons.lang3.StringUtils;
@@ -21,6 +24,8 @@ import pe.agroconecta.notificacion.infraestructura.NotificacionRepository;
  */
 @Service
 public class NotificacionService {
+    private static final Logger LOG = LoggerFactory.getLogger(NotificacionService.class);
+
 
     /** Avisos por página. */
     public static final int TAMANO_PAGINA = 20;
@@ -54,6 +59,7 @@ public class NotificacionService {
         Preconditions.checkNotNull(aviso, "aviso");
         notificaciones.save(new Notificacion(aviso.idUsuario(), tipo(aviso), StringUtils.abbreviate(aviso.titulo(),
                 MAXIMO_TITULO), StringUtils.abbreviate(aviso.contenido(), MAXIMO_CONTENIDO), aviso.idReferencia()));
+        LOG.info("Aviso {} creado para el usuario {}", aviso.tipo(), aviso.idUsuario());
     }
 
     /**
