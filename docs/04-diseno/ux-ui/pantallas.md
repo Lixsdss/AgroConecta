@@ -21,7 +21,7 @@ Relaciona cada pantalla del prototipo (numeración del diseño) con su archivo e
 | # | Pantalla del diseño | Archivo | JS | Endpoints | Navegación |
 |---|---|---|---|---|---|
 | 01 | Inicio público con precios (RF-02, slice 4) | `index.html` | `js/portada.js` | `GET /api/v1/catalogo/cultivos`, `GET /api/v1/catalogo/distritos`, `GET /api/v1/precios/vigentes`, `GET /api/v1/precios/historial` | Ingresar → 02 · Publicar mi cosecha gratis → 04 (agricultor) · Soy comprador → 04 (comprador) · Ver productos disponibles → Buscar (slice 5) |
-| 02 | Ingresar | `pages/usuario/ingresar.html` | `js/usuario/ingresar.js` | `POST /api/v1/auth/login` | Éxito → inicio · "Crear cuenta nueva" → 03 · "¿Olvidó su contraseña?" muestra el aviso de UC-10 A4 |
+| 02 | Ingresar | `pages/usuario/ingresar.html` | `js/usuario/ingresar.js` | `POST /api/v1/auth/login` | Éxito → inicio · "Crear cuenta nueva" → 03 · "¿Olvidó su contraseña?" muestra el aviso de UC-10 A4 y un botón que abre WhatsApp con el administrador (`wa.me`, sin endpoint) |
 | 03 | Crear cuenta · ¿Quién es usted? | `pages/usuario/rol.html` | `js/usuario/rol.js` | — | Continuar → 04 con `?rol=AGRICULTOR` o `COMPRADOR` |
 | 04 | Crear cuenta · datos | `pages/usuario/registro.html` | `js/usuario/registro.js` | `GET /api/v1/catalogo/distritos`, `POST /api/v1/auth/registro` | Agricultor → 05 · Comprador → inicio |
 | 05 | Bienvenida (3 tarjetas) | `pages/usuario/bienvenida.html` | `js/usuario/bienvenida.js` | — | "Saltar" o "Empezar" → inicio |
