@@ -465,7 +465,7 @@ Módulo: [módulo de pe.agroconecta]
 - El sistema responde 401 sin indicar cuál dato falló (o que la cuenta está suspendida, si corresponde).
 
 **A4 — Olvidó su contraseña:**
-- El sistema muestra "Comunícate con el administrador para reiniciar tu contraseña" (UC-11).
+- El sistema muestra "Comunícate con el administrador para reiniciar tu contraseña" (UC-11) y un botón que abre WhatsApp con un mensaje preparado para el administrador, que le genera una contraseña temporal.
 
 **A5 — Alta de administrador:**
 - Un administrador crea otra cuenta con rol ADMINISTRADOR desde el panel (sin fila de subtipo).
