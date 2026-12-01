@@ -4,6 +4,7 @@
  * que el visitante quería contactar).
  */
 import { api } from '../api.js';
+import { enlaceWhatsappAdministrador } from '../comun/contactoAdministrador.js';
 import { guardarSesion, obtenerSesion, irAlInicio, rutaDeVuelta } from '../comun/sesion.js';
 import {
     limpiarErrores, mostrarErrores, mostrarAlerta, marcarOcupado, conectarMostrarContrasena
@@ -28,14 +29,13 @@ if (obtenerSesion()) {
 
 conectarMostrarContrasena(document.getElementById('mostrar'), formulario.elements.contrasena);
 
-const WHATSAPP_ADMINISTRADOR = '51989234657';
 const enlaceAdministrador = document.getElementById('contacto-admin');
 
 function enlaceDeWhatsapp() {
     const celular = formulario.elements.celular.value.replace(/\D/g, '');
     const base = 'Hola, olvidé mi contraseña de AgroConecta.';
     const mensaje = celular ? `${base} Mi celular registrado es ${celular}.` : base;
-    return `https://wa.me/${WHATSAPP_ADMINISTRADOR}?text=${encodeURIComponent(mensaje)}`;
+    return enlaceWhatsappAdministrador(mensaje);
 }
 
 document.getElementById('olvido').addEventListener('click', () => {

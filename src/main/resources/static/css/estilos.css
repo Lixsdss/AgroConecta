@@ -1665,3 +1665,68 @@ body.ac-con-barra .ac-pantalla {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+.ac-pie-publico {
+    display: grid;
+    gap: .75rem;
+    margin-top: 2rem;
+    padding: 1.5rem 1.25rem;
+    border-radius: 12px;
+    background: var(--ac-verde-oscuro);
+    color: #fff;
+}
+
+.ac-pie-marca {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.ac-pie-lema {
+    margin: 0;
+    color: rgba(255, 255, 255, .85);
+}
+
+.ac-pie-enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+}
+
+.ac-pie-enlaces a {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ac-pie-enlaces a:hover {
+    color: var(--ac-ambar-claro);
+}
+
+.ac-pie-publico .btn-outline-light:hover {
+    color: var(--ac-verde-oscuro);
+}
+
+.ac-pie-derechos {
+    margin: .25rem 0 0;
+    padding-top: .75rem;
+    border-top: 1px solid rgba(255, 255, 255, .25);
+    font-size: .9375rem;
+    color: rgba(255, 255, 255, .75);
+}
+
+@media (min-width: 768px) {
+    .ac-publica > .ac-pie-publico {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        column-gap: 2rem;
+        padding: 1.75rem 2rem;
+    }
+
+    .ac-pie-derechos {
+        grid-column: 1 / -1;
+    }
+}
