@@ -7,11 +7,14 @@ import { api } from './api.js';
 import { mostrarAlerta } from './comun/formulario.js';
 import { crearChips, mostrarTarjetas, soles, fechaCorta } from './comun/precios.js';
 import { dibujarLinea } from './comun/grafico.js';
+import { enlaceWhatsappAdministrador } from './comun/contactoAdministrador.js';
 
 const TODOS = 'todos';
 const alerta = document.getElementById('alerta');
 const tarjetas = document.getElementById('tarjetas');
 const grafico = document.getElementById('grafico');
+
+document.getElementById('contacto-admin').href = enlaceWhatsappAdministrador('Hola, quisiera información sobre AgroConecta.');
 
 const filtro = { cultivo: TODOS, zona: null };
 let cultivos = [];
